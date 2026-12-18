@@ -30,7 +30,15 @@ function ReportView({ result }: { result: AnalysisResult }) {
         title="Your skin report"
         backTo="/scan"
         backLabel="Back to scan"
-        trailing={result.isSample ? <span className="badge badge--sample">SAMPLE</span> : undefined}
+        trailing={
+          result.isSample ? (
+            <span className="badge badge--sample">SAMPLE</span>
+          ) : result.provider ? (
+            <span className="badge badge--sample" title="Skin scores from this vendor (testing)">
+              {result.provider}
+            </span>
+          ) : undefined
+        }
       />
 
       <section className="score-card rise">

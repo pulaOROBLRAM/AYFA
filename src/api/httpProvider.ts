@@ -13,14 +13,19 @@ import type { AnalyzeOptions, SkinAnalysisProvider } from './provider';
  *   → 422                         no usable face in the photo
  */
 export class HttpSkinProvider implements SkinAnalysisProvider {
-  constructor(private readonly baseUrl: string) {}
+  constructor(
+    private readonly baseUrl: string,
+    /** Optional vendor to ask the backend for ("perfectcorp" | "facepp"), for testing. */
+    private readonly skinProvider?: string,
+  ) {}
 
   async analyze(photo: Blob, options?: AnalyzeOptions): Promise<AnalysisResult> {
     const body = new FormData();
     body.append('photo', photo, 'selfie.jpg');
     body.append('savePhoto', String(options?.savePhoto === true));
 
-    const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/analyze`, {
+    const query = this.skinProvider ? `?provider=${encodeURIComponent(this.skinProvider)}` : '';
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/analyze${query}`, {
       method: 'POST',
       body,
       signal: options?.signal,

@@ -48,6 +48,8 @@ export interface AnalysisResult {
   id: string;
   /** True for mock/sample data. Shows the SAMPLE badge on the report. */
   isSample: boolean;
+  /** Which skin-scoring vendor produced the scores (e.g. "Perfect Corp"). Shown while testing. */
+  provider?: string;
   /** 0–100. */
   overall: number;
   concerns: ConcernScore[];

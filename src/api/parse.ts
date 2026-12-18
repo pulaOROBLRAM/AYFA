@@ -89,6 +89,7 @@ export function parseAnalysisResult(data: unknown): AnalysisResult {
   return {
     id: typeof data.id === 'string' ? data.id : crypto.randomUUID(),
     isSample: data.isSample === true,
+    ...(typeof data.provider === 'string' ? { provider: data.provider } : {}),
     overall,
     concerns,
     focusAreas,

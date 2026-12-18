@@ -225,6 +225,36 @@ Rules:
 
 Planned pipeline (from the design notes): your backend receives the photo, calls the skin-analysis vendor for raw scores, runs your own recommendation engine, asks an LLM only for the plain-language explanations, and returns the JSON above. Provider keys stay on that server.
 
+### Backend for testing: Perfect Corp and Face++
+
+`server/` is a small Node backend (Hono) that implements the contract above with two skin-scoring vendors behind one connector interface (`server/providers/`). Our own engine (`server/engine.ts`) turns any vendor's scores into the report, routine and clinic plan, so vendors can be swapped without touching the app.
+
+```bash
+cp server/.env.example server/.env      # add PERFECTCORP_API_KEY, FACEPP_API_KEY, FACEPP_API_SECRET
+npm run server                           # http://localhost:8787
+```
+
+Then in `.env.local`: `VITE_API_BASE_URL=http://localhost:8787` and, optionally, `VITE_SKIN_PROVIDER=perfectcorp` or `facepp`. The report shows which vendor scored the photo.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /health` | Which vendors have keys configured. |
+| `POST /analyze?provider=perfectcorp\|facepp` | The app's contract, from one vendor (default: `SKIN_PROVIDER`). |
+| `POST /compare` | Same photo through every configured vendor, side by side. |
+
+Compare vendors on a folder of test photos (consented photos only):
+
+```bash
+npm run compare -- path/to/photos --dry-run   # shows photo count and Perfect Corp units, calls nothing
+npm run compare -- path/to/photos             # writes reports/compare-<time>.json and .csv
+```
+
+Notes:
+
+- **Perfect Corp** (V2.1, SD): 8 actions per scan = 12 units, charged only on success. Concern mapping: hydration ← `moisture`, darkSpots ← `age_spot`, fineLines ← `wrinkle`, blemishes ← `acne`, the rest by the same name. Uses `ui_score`.
+- **Face++** answers present/absent with a confidence, not a severity. We convert it to `100 − 70 × p(present)`, and it has no redness item. Its official docs need a console sign-in, so the response shape is unverified until the first real call; the compare report keeps the raw response to check it. **Internal testing only:** Megvii is on the US Entity List.
+- Keys live only in `server/.env` (git-ignored). Photos are held in memory for one request and never written to disk.
+
 ## 9. Testing the camera on a phone
 
 Browsers expose the camera only on **HTTPS or `localhost`**. A phone opening `http://192.168.x.x:5173` gets no camera.

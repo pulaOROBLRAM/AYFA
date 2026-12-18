@@ -21,4 +21,9 @@ export default tseslint.config(
       'jsx-a11y/label-has-associated-control': ['error', { depth: 5 }],
     },
   },
+  {
+    // The backend runs on Node, not in the browser.
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
 );
