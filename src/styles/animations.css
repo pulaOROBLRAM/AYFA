@@ -1,0 +1,111 @@
+/*
+ * Motion. Entrances take their start state from the keyframes (`from`) and
+ * rest in their normal style, so with Reduce Motion on (animation: none) every
+ * element is simply there. Stagger via the --delay custom property (lib/ui.ts).
+ * Decorative loops run <= 5s; only the loading spinner repeats indefinitely.
+ */
+.rise {
+  animation: rise 0.7s var(--ease-out) backwards;
+  animation-delay: var(--delay, 0s);
+}
+.pop {
+  animation: pop 0.45s var(--ease-pop) backwards;
+  animation-delay: var(--delay, 0s);
+}
+.pop--big {
+  --pop-from: 0.5;
+}
+.draw {
+  stroke-dasharray: 14;
+  animation: draw 0.5s ease-out backwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(var(--pop-from, 0.9));
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+}
+@keyframes draw70 {
+  from {
+    stroke-dashoffset: 70;
+  }
+}
+@keyframes circ {
+  from {
+    stroke-dashoffset: 377;
+  }
+}
+@keyframes discpop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes burst {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes scan {
+  from {
+    opacity: 0.9;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.9;
+    transform: translateY(132px);
+  }
+}
+@keyframes ripple {
+  from {
+    opacity: 0.4;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ringdraw {
+  from {
+    stroke-dashoffset: var(--circ);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
