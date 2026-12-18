@@ -11,3 +11,10 @@ export const PLACEHOLDER_PRICE = '[Price]';
  * backend answers faster, we hold the screen this long so it never flashes.
  */
 export const MIN_ANALYZE_MS = 3400;
+
+/**
+ * The live camera is turned off for now, for testing. The capture screen says so
+ * inside the camera box and offers a photo upload instead.
+ * Set VITE_CAMERA_ENABLED=true to turn it back on.
+ */
+export const CAMERA_ENABLED = import.meta.env.VITE_CAMERA_ENABLED === 'true';

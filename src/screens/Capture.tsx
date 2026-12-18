@@ -5,13 +5,23 @@ import { ArrowRightIcon, DrawnCheck } from '../components/Icons';
 import { MinimalFace } from '../components/Illustrations';
 import { Screen, TopBar } from '../components/Screen';
 import { useCamera, type CameraStatus } from '../hooks/useCamera';
+import { CAMERA_ENABLED } from '../config/content';
 import { delay } from '../lib/ui';
 import { useScan } from '../state/ScanContext';
 
 const TIPS = ['Good lighting', 'Face straight on', 'No makeup or glasses'];
 const STEPS = ['Photo checked for quality', 'Scoring 8 skin concerns', 'Building your routine'];
 
+const FALLBACK_TITLE: Record<Exclude<CameraStatus, 'starting' | 'ready'>, string> = {
+  disabled: 'Camera disabled for testing',
+  denied: 'Camera isn’t available',
+  unsupported: 'Camera isn’t available',
+  error: 'Camera isn’t available',
+};
+
 const FALLBACK_MESSAGE: Record<Exclude<CameraStatus, 'starting' | 'ready'>, string> = {
+  disabled:
+    'The live camera is turned off in this build, for testing purposes only. Upload a photo to try the scan.',
   denied: 'Camera access is turned off. Allow it in your browser settings, or upload a photo instead.',
   unsupported: 'This browser can’t open the camera. Upload a photo instead.',
   error: 'We couldn’t start the camera. Upload a photo instead.',
@@ -46,11 +56,12 @@ function CaptureFlow() {
 }
 
 function CameraView({ onPhoto }: { onPhoto: (photo: Blob) => void }) {
-  const { videoRef, status, capture } = useCamera();
+  const { videoRef, status, capture } = useCamera(CAMERA_ENABLED);
   const [captureError, setCaptureError] = useState<string | null>(null);
 
   const live = status === 'ready';
-  const unavailable = status === 'denied' || status === 'unsupported' || status === 'error';
+  const unavailable =
+    status === 'disabled' || status === 'denied' || status === 'unsupported' || status === 'error';
 
   const takePhoto = async () => {
     try {
@@ -74,7 +85,7 @@ function CameraView({ onPhoto }: { onPhoto: (photo: Blob) => void }) {
 
         {unavailable ? (
           <div className="capture__fallback" role="alert">
-            <p className="capture__fallback-title">Camera isn’t available</p>
+            <p className="capture__fallback-title">{FALLBACK_TITLE[status]}</p>
             <p>{FALLBACK_MESSAGE[status]}</p>
             <label className="btn btn--primary">
               <input

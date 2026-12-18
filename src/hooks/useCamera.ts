@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type CameraStatus = 'starting' | 'ready' | 'denied' | 'unsupported' | 'error';
+export type CameraStatus = 'starting' | 'ready' | 'denied' | 'unsupported' | 'error' | 'disabled';
 
 const MAX_SIDE = 1280;
 
@@ -12,14 +12,15 @@ const cameraSupported = () =>
  * The stream is stopped when the component unmounts, so the camera light
  * goes off as soon as the person leaves the capture step.
  */
-export function useCamera() {
+export function useCamera(enabled = true) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState<CameraStatus>(() =>
-    cameraSupported() ? 'starting' : 'unsupported',
+    !enabled ? 'disabled' : cameraSupported() ? 'starting' : 'unsupported',
   );
 
   useEffect(() => {
-    if (!cameraSupported()) return;
+    // Disabled: never ask for camera permission.
+    if (!enabled || !cameraSupported()) return;
 
     let cancelled = false;
     let stream: MediaStream | null = null;
@@ -55,7 +56,7 @@ export function useCamera() {
       stream?.getTracks().forEach((track) => track.stop());
       if (video) video.srcObject = null;
     };
-  }, []);
+  }, [enabled]);
 
   /** Grabs the current frame as a JPEG (un-mirrored, longest side ≤ 1280px). */
   const capture = useCallback(async (): Promise<Blob> => {

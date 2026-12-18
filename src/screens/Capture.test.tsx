@@ -9,12 +9,19 @@ describe('Capture', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/get your skin report/i);
   });
 
+  it('says the camera is disabled for testing and offers an upload instead', async () => {
+    renderApp('/scan', { consent: true });
+    expect(await screen.findByRole('alert')).toHaveTextContent(/camera disabled for testing/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/testing purposes only/i);
+    expect(screen.getByLabelText(/upload a photo/i)).toBeInTheDocument();
+  });
+
   it('offers a photo upload when the camera is unavailable, then analyzes it', async () => {
     // jsdom has no navigator.mediaDevices, which is the same situation as an unsupported browser.
     const user = userEvent.setup();
     const { container } = renderApp('/scan', { consent: true });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/camera isn’t available/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/upload a photo/i);
     expect(screen.getByRole('button', { name: 'Take photo' })).toBeDisabled();
     await expectNoA11yViolations(container);
 
