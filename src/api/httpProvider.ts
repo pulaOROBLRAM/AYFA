@@ -37,6 +37,8 @@ export class HttpSkinProvider implements SkinAnalysisProvider {
       );
     }
     if (!response.ok) {
+      // Keep the backend's reason visible in the browser console for testing.
+      console.warn('[analyze]', response.status, await response.text().catch(() => ''));
       throw new Error('The analysis service isn’t available right now. Please try again.');
     }
     return parseAnalysisResult(await response.json());

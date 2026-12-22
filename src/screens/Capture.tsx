@@ -6,6 +6,7 @@ import { MinimalFace } from '../components/Illustrations';
 import { Screen, TopBar } from '../components/Screen';
 import { useCamera, type CameraStatus } from '../hooks/useCamera';
 import { CAMERA_ENABLED } from '../config/content';
+import { toUploadableJpeg } from '../lib/image';
 import { delay } from '../lib/ui';
 import { useScan } from '../state/ScanContext';
 
@@ -74,7 +75,7 @@ function CameraView({ onPhoto }: { onPhoto: (photo: Blob) => void }) {
 
   const onFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (file) onPhoto(file);
+    if (file) void toUploadableJpeg(file).then(onPhoto);
   };
 
   return (

@@ -51,7 +51,10 @@ export function createApp({ providers, defaultProvider, allowedOrigin }: AppOpti
     }
 
     const photo = await readPhoto(c.req.raw);
-    if ('error' in photo) return c.json({ error: photo.error }, 400);
+    if ('error' in photo) {
+      console.warn('[analyze] rejected photo:', photo.error);
+      return c.json({ error: photo.error }, 400);
+    }
 
     try {
       const scores = await provider.score(photo, c.req.raw.signal);
@@ -63,7 +66,10 @@ export function createApp({ providers, defaultProvider, allowedOrigin }: AppOpti
 
   app.post('/compare', async (c) => {
     const photo = await readPhoto(c.req.raw);
-    if ('error' in photo) return c.json({ error: photo.error }, 400);
+    if ('error' in photo) {
+      console.warn('[analyze] rejected photo:', photo.error);
+      return c.json({ error: photo.error }, 400);
+    }
 
     const configured = Object.values(providers).filter((p) => p.isConfigured());
     if (configured.length === 0) return c.json({ error: 'No provider has API keys configured.' }, 503);
